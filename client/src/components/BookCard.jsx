@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 export default function BookCard({ book }) {
+  const { items, addBook, removeBook } = useReadingList();
   const availableCopies = book.availableCopies ?? book.totalCopies ?? 0;
+  const inList = items.some((item) => item.id === book.id);
 
   return (
     <article className="book-card">
@@ -14,13 +17,23 @@ export default function BookCard({ book }) {
         </p>
       </div>
 
-      <div className="card-footer">
+      <div className="card-footer" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
         <span>
           {availableCopies > 0 ? `${availableCopies} available` : 'Out of stock'}
         </span>
-        <Link to={`/books/${book.id}`} className="btn">
-          View Details
-        </Link>
+        <div style={{ display: 'flex', gap: '0.4rem' }}>
+          <button
+            type="button"
+            onClick={() => (inList ? removeBook(book.id) : addBook(book))}
+            className="btn"
+            style={{ background: inList ? '#059669' : '#475569' }}
+          >
+            {inList ? 'In List' : '+ List'}
+          </button>
+          <Link to={`/books/${book.id}`} className="btn">
+            Details
+          </Link>
+        </div>
       </div>
     </article>
   );
