@@ -28,6 +28,11 @@ export default function Navbar() {
           <Link to="/reading-list" style={{ fontWeight: 500, fontSize: '0.95rem' }}>
             Reading List ({items.length})
           </Link>
+          {token && (
+            <Link to="/admin" style={{ fontWeight: 500, fontSize: '0.95rem' }}>
+              Admin
+            </Link>
+          )}
         </nav>
       </div>
 

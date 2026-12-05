@@ -1,3 +1,5 @@
+import { BookingsModule } from './bookings/bookings.module';
+import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module';
 import { Module } from '@nestjs/common';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
@@ -9,6 +11,8 @@ import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
+    BookingsModule,
+    BorrowRequestsModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 20 }]),
     PrismaModule,
     AuthModule,

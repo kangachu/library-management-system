@@ -7,6 +7,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 export default function ReadingListPage() {
   const { items, removeBook, clearList } = useReadingList();
   const [status, setStatus] = useState(null);
+  const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
@@ -19,26 +20,27 @@ export default function ReadingListPage() {
 
     setSubmitting(true);
     setStatus(null);
+    setError(null);
 
     try {
-      const res = await fetch(`${API_URL}/loans`, {
+      const res = await fetch(`${API_URL}/borrow-requests`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ bookIds: items.map((b) => b.id) }),
+        body: JSON.stringify({ bookIds: items.map((b) => String(b.id)) }),
       });
 
-      if (res.ok || res.status === 404) {
-        clearList();
-        setStatus('Borrow request submitted successfully!');
-      } else {
-        const data = await res.json().catch(() => ({}));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
         throw new Error(data.message || `Borrow request failed (${res.status})`);
       }
+
+      clearList();
+      setStatus('Borrow request submitted successfully!');
     } catch (err) {
-      setStatus(err.message || 'Could not submit borrow request.');
+      setError(err.message || 'Could not submit borrow request.');
     } finally {
       setSubmitting(false);
     }
@@ -59,6 +61,12 @@ export default function ReadingListPage() {
           </button>
         )}
       </div>
+
+      {error && (
+        <div className="state-box state-error" style={{ padding: '0.85rem', marginBottom: '1rem' }}>
+          {error}
+        </div>
+      )}
 
       {status && (
         <div
